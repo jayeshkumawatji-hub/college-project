@@ -180,6 +180,10 @@ def edit_student(id):
         admission_date_str = request.form.get("admission_date", "").strip()
         status = request.form.get("status", "Active")
 
+        if not (student_id_code and full_name and roll_number and course_id and class_id and parent_name and parent_phone):
+            flash("All required fields must be filled.", "danger")
+            return render_template("admin/student_form.html", courses=courses, classes=classes, student=student)
+
         # Uniqueness checks
         existing_code = Student.query.filter(Student.student_id_code == student_id_code, Student.id != id).first()
         if existing_code:
@@ -319,6 +323,16 @@ def edit_teacher(id):
         new_password = request.form.get("new_password", "").strip()
         is_active = bool(request.form.get("is_active"))
 
+        existing_email = Teacher.query.filter(Teacher.email == email, Teacher.id != id).first()
+        if existing_email:
+            flash(f"Email '{email}' is already registered to another teacher.", "danger")
+            return render_template("admin/teacher_form.html", teacher=teacher)
+
+        existing_emp = Teacher.query.filter(Teacher.employee_id == employee_id, Teacher.id != id).first()
+        if existing_emp:
+            flash(f"Employee ID '{employee_id}' is already registered to another teacher.", "danger")
+            return render_template("admin/teacher_form.html", teacher=teacher)
+
         teacher.full_name = full_name
         teacher.employee_id = employee_id
         teacher.email = email
@@ -381,6 +395,9 @@ def add_course():
     if not (name and code):
         flash("Course name and code are required.", "danger")
         return redirect(url_for("admin.academics"))
+    if Course.query.filter_by(course_code=code).first():
+        flash(f"Course code '{code}' already exists.", "warning")
+        return redirect(url_for("admin.academics"))
     
     course = Course(course_name=name, course_code=code, description=desc)
     db.session.add(course)
@@ -401,6 +418,9 @@ def add_class():
     if not (name and course_id and section):
         flash("Class name, course, and section are required.", "danger")
         return redirect(url_for("admin.academics"))
+    if ClassModel.query.filter_by(course_id=course_id, class_name=name, section=section, academic_year=year).first():
+        flash(f"Class '{name} - Sec {section} ({year})' already exists.", "warning")
+        return redirect(url_for("admin.academics"))
 
     new_class = ClassModel(class_name=name, course_id=course_id, section=section, academic_year=year)
     db.session.add(new_class)
@@ -419,6 +439,9 @@ def add_subject():
 
     if not (name and code and course_id):
         flash("Subject name, code, and course are required.", "danger")
+        return redirect(url_for("admin.academics"))
+    if Subject.query.filter_by(subject_code=code).first():
+        flash(f"Subject code '{code}' already exists.", "warning")
         return redirect(url_for("admin.academics"))
 
     subject = Subject(subject_name=name, subject_code=code, course_id=course_id)

@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class Teacher(db.Model):
     """Teacher profile details."""
@@ -13,7 +12,7 @@ class Teacher(db.Model):
     phone = db.Column(db.String(25), nullable=False)
     department = db.Column(db.String(100), nullable=False)
     qualification = db.Column(db.String(100), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     # Relationships
     user = db.relationship("User", back_populates="teacher_profile")

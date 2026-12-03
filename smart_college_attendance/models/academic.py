@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class Course(db.Model):
     """Course or academic department model."""
@@ -9,7 +8,7 @@ class Course(db.Model):
     course_name = db.Column(db.String(150), nullable=False)
     course_code = db.Column(db.String(50), unique=True, nullable=False, index=True)
     description = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     # Relationships
     classes = db.relationship("ClassModel", back_populates="course", cascade="all, delete-orphan", lazy="dynamic")
@@ -29,7 +28,7 @@ class ClassModel(db.Model):
     course_id = db.Column(db.Integer, db.ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
     section = db.Column(db.String(20), default="A", nullable=False)
     academic_year = db.Column(db.String(30), default="2026-2027", nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     __table_args__ = (
         db.UniqueConstraint("course_id", "class_name", "section", "academic_year", name="uq_class_section_year"),
@@ -57,7 +56,7 @@ class Subject(db.Model):
     subject_name = db.Column(db.String(150), nullable=False)
     subject_code = db.Column(db.String(50), unique=True, nullable=False, index=True)
     course_id = db.Column(db.Integer, db.ForeignKey("courses.id", ondelete="CASCADE"), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     # Relationships
     course = db.relationship("Course", back_populates="subjects")
@@ -77,7 +76,7 @@ class TeacherAssignment(db.Model):
     class_id = db.Column(db.Integer, db.ForeignKey("classes.id", ondelete="CASCADE"), nullable=False)
     subject_id = db.Column(db.Integer, db.ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False)
     academic_year = db.Column(db.String(30), default="2026-2027", nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     __table_args__ = (
         db.UniqueConstraint("teacher_id", "class_id", "subject_id", "academic_year", name="uq_teacher_class_subject"),

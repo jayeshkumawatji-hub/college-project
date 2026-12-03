@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class Student(db.Model):
     """Student master record with parent WhatsApp contact and consent."""
@@ -16,8 +15,8 @@ class Student(db.Model):
     whatsapp_consent = db.Column(db.Boolean, default=True, nullable=False)
     admission_date = db.Column(db.Date, nullable=False)
     status = db.Column(db.Enum("Active", "Inactive", "Suspended", name="student_status_enum"), default="Active", nullable=False, index=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now, nullable=False)
 
     __table_args__ = (
         db.UniqueConstraint("class_id", "roll_number", name="uq_class_roll_number"),

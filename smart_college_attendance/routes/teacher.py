@@ -139,6 +139,11 @@ def mark_attendance():
         subject_obj = Subject.query.get_or_404(post_subject_id)
         class_students = Student.query.filter_by(class_id=post_class_id, status="Active").all()
 
+        effective_teacher = teacher or Teacher.query.first()
+        if not effective_teacher:
+            flash("No teacher profile found in system. Please add a teacher first.", "danger")
+            return redirect(url_for("teacher.mark_attendance", class_id=post_class_id, subject_id=post_subject_id, date=post_date_str))
+
         if not class_students:
             flash("No active students found in this class.", "warning")
             return redirect(url_for("teacher.mark_attendance", class_id=post_class_id, subject_id=post_subject_id, date=post_date_str))
@@ -173,7 +178,7 @@ def mark_attendance():
                     student_id=student.id,
                     class_id=post_class_id,
                     subject_id=post_subject_id,
-                    teacher_id=teacher.id if teacher else 1,
+                    teacher_id=effective_teacher.id,
                     attendance_date=post_date,
                     status=status_val,
                     remarks=remarks_val

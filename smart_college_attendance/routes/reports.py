@@ -45,8 +45,10 @@ def daily():
     classes = ClassModel.query.order_by(ClassModel.class_name).all()
     subjects = Subject.query.order_by(Subject.subject_name).all()
 
-    class_info = ClassModel.query.get(class_id).display_name if class_id else "All Classes"
-    subject_info = Subject.query.get(subject_id).subject_name if subject_id else "All Subjects"
+    class_obj = db.session.get(ClassModel, class_id) if class_id else None
+    subject_obj = db.session.get(Subject, subject_id) if subject_id else None
+    class_info = class_obj.display_name if class_obj else "All Classes"
+    subject_info = subject_obj.subject_name if subject_obj else "All Subjects"
 
     if export_format == "excel":
         excel_buffer = ReportService.export_daily_attendance_excel(records, class_info, subject_info, date_str)
@@ -90,6 +92,10 @@ def daily():
 def monthly():
     month = request.args.get("month", type=int, default=date.today().month)
     year = request.args.get("year", type=int, default=date.today().year)
+    if not (1 <= month <= 12):
+        month = date.today().month
+    if not (2000 <= year <= 2100):
+        year = date.today().year
     class_id = request.args.get("class_id", type=int)
 
     classes = ClassModel.query.order_by(ClassModel.class_name).all()

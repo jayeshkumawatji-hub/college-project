@@ -5,20 +5,45 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
+
+def _resolve_database_url() -> str:
+    """Resolves database URI for Render (PostgreSQL / SQLite fallback) and local MySQL."""
+    raw_url = os.getenv("DATABASE_URL", "").strip()
+    if raw_url:
+        # Render / Heroku PostgreSQL URLs sometimes use postgres:// which SQLAlchemy 2.x rejects
+        if raw_url.startswith("postgres://"):
+            return raw_url.replace("postgres://", "postgresql://", 1)
+        return raw_url
+
+    # On Render (or when USE_SQLITE is enabled) without an external DB URL, fall back to local SQLite
+    use_sqlite = os.getenv("USE_SQLITE", "").lower() in ("true", "1", "yes")
+    if os.getenv("RENDER") or use_sqlite:
+        instance_dir = BASE_DIR / "instance"
+        instance_dir.mkdir(parents=True, exist_ok=True)
+        sqlite_path = (instance_dir / "smart_attendance.db").as_posix()
+        return f"sqlite:///{sqlite_path}"
+
+    return "mysql+pymysql://root:@localhost:3306/smart_attendance?charset=utf8mb4"
+
+
+_SQLALCHEMY_DATABASE_URI = _resolve_database_url()
+
+
 class Config:
     """Base application configuration."""
     SECRET_KEY = os.getenv("SECRET_KEY", "fallback-secret-key-change-in-production")
-    
+
     # Database Settings
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "mysql+pymysql://root:@localhost:3306/smart_attendance?charset=utf8mb4"
-    )
+    SQLALCHEMY_DATABASE_URI = _SQLALCHEMY_DATABASE_URI
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        "pool_recycle": 280,
-        "pool_pre_ping": True,
-    }
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {}
+        if _SQLALCHEMY_DATABASE_URI.startswith("sqlite:")
+        else {
+            "pool_recycle": 280,
+            "pool_pre_ping": True,
+        }
+    )
 
     # Security & Session Settings
     WTF_CSRF_ENABLED = True

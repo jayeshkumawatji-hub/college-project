@@ -1,6 +1,13 @@
+import sys
+from pathlib import Path
 import unittest
 import re
 from datetime import date
+
+PACKAGE_DIR = str(Path(__file__).resolve().parent.parent)
+if PACKAGE_DIR not in sys.path:
+    sys.path.insert(0, PACKAGE_DIR)
+
 from app import create_app
 from models import db, User, Teacher, Student, ClassModel, Subject, Attendance, WhatsAppLog
 from services import WhatsAppCloudService, ReportService

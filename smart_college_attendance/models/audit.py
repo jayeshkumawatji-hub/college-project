@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class AuditLog(db.Model):
     """System-wide administrative and security audit log."""
@@ -12,7 +11,7 @@ class AuditLog(db.Model):
     action = db.Column(db.String(100), nullable=False, index=True)
     details = db.Column(db.Text, nullable=True)
     ip_address = db.Column(db.String(50), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False, index=True)
 
     # Relationships
     user = db.relationship("User", back_populates="audit_logs")

@@ -1,3 +1,4 @@
+from datetime import datetime, date
 import re
 import json
 import time
@@ -5,6 +6,7 @@ import uuid
 import logging
 from typing import Dict, Any, List, Optional
 from urllib.parse import quote
+from datetime import datetime, date
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -149,11 +151,20 @@ class WhatsAppCloudService:
         Checks if an absent notification has already been successfully SENT 
         to the parent of this student for today's session.
         """
-        date_str = str(attendance_date)
+        if isinstance(attendance_date, datetime):
+            target_date = attendance_date.date()
+        elif isinstance(attendance_date, date):
+            target_date = attendance_date
+        else:
+            try:
+                target_date = datetime.strptime(str(attendance_date), "%Y-%m-%d").date()
+            except ValueError:
+                target_date = date.today()
+
         existing = WhatsAppLog.query.filter(
             WhatsAppLog.student_id == student_id,
             WhatsAppLog.status == "SENT",
-            db.func.date(WhatsAppLog.sent_at) == date_str
+            db.cast(WhatsAppLog.sent_at, db.Date) == target_date
         ).first()
         return existing is not None
 

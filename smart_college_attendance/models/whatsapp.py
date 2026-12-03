@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class WhatsAppLog(db.Model):
     """WhatsApp notification delivery and audit record via Meta Cloud API."""
@@ -17,7 +16,7 @@ class WhatsAppLog(db.Model):
     response_payload = db.Column(db.Text, nullable=True)
     error_message = db.Column(db.Text, nullable=True)
     retry_count = db.Column(db.Integer, default=0, nullable=False)
-    sent_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    sent_at = db.Column(db.DateTime, default=utc_now, nullable=False, index=True)
 
     __table_args__ = (
         db.Index("idx_wlog_student_sent", "student_id", "sent_at"),

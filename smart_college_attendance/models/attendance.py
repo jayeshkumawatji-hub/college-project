@@ -1,5 +1,4 @@
-from datetime import datetime
-from . import db
+from . import db, utc_now
 
 class Attendance(db.Model):
     """Daily class session attendance per student and subject."""
@@ -13,8 +12,8 @@ class Attendance(db.Model):
     attendance_date = db.Column(db.Date, nullable=False, index=True)
     status = db.Column(db.Enum("PRESENT", "ABSENT", "LATE", name="attendance_status_enum"), default="PRESENT", nullable=False, index=True)
     remarks = db.Column(db.String(255), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now, nullable=False)
 
     __table_args__ = (
         db.UniqueConstraint("student_id", "class_id", "subject_id", "attendance_date", name="uq_student_session_attendance"),
