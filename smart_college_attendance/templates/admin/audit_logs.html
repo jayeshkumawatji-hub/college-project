@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Trail — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Administration / Security & Compliance Audit Logs{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="mb-4">
+    <h3 class="fw-bold text-dark mb-1">System Security & Activity Audit Trail</h3>
+    <p class="text-muted small mb-0">Immutable records of authentication events, attendance submissions, and administrative alterations.</p>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-shaded text-primary me-2"></i>Audit Events ({{ logs|length }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>User / Role</th>
+            <th>Details & Event Payload</th>
+            <th>Origin IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="text-muted small text-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">
+                  {{ log.action }}
+                </span>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ log.username or 'System' }}</div>
+                <div class="text-muted text-uppercase" style="font-size: 0.7rem;">{{ log.role or 'system' }}</div>
+              </td>
+              <td>
+                <div class="small text-secondary">{{ log.details or '-' }}</div>
+              </td>
+              <td class="font-monospace text-muted small">{{ log.ip_address or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">
+                No audit events recorded yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

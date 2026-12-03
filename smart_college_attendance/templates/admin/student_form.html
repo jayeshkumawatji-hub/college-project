@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{% if student %}Edit Student — {{ student.full_name }}{% else %}Register Student{% endif %}{% endblock %}
+{% block breadcrumbs %}Administration / Students / {% if student %}Edit {{ student.roll_number }}{% else %}New Student{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-4">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <h4 class="fw-bold mb-1 text-dark">
+                {% if student %}<i class="bi bi-pencil-square text-primary me-2"></i>Edit Student Information{% else %}<i class="bi bi-person-plus-fill text-primary me-2"></i>Register New Student{% endif %}
+              </h4>
+              <p class="text-muted small mb-0">Ensure parent WhatsApp number and consent are accurate for automated absence dispatch.</p>
+            </div>
+            <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <form method="POST" action="{% if student %}{{ url_for('admin.edit_student', id=student.id) }}{% else %}{{ url_for('admin.add_student') }}{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h6 class="fw-bold text-primary text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.05em;">Academic & Enrollment Details</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label for="student_id_code" class="form-label small fw-semibold">Student ID Code <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="student_id_code" name="student_id_code" 
+                       value="{{ student.student_id_code if student else '' }}" placeholder="e.g. STU-2026-001" required>
+              </div>
+
+              <div class="col-md-5">
+                <label for="full_name" class="form-label small fw-semibold">Student Full Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="full_name" name="full_name" 
+                       value="{{ student.full_name if student else '' }}" placeholder="e.g. Aarav Patel" required>
+              </div>
+
+              <div class="col-md-3">
+                <label for="roll_number" class="form-label small fw-semibold">Roll Number <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="roll_number" name="roll_number" 
+                       value="{{ student.roll_number if student else '' }}" placeholder="e.g. CSE-001" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="course_id" class="form-label small fw-semibold">Enrolled Course <span class="text-danger">*</span></label>
+                <select class="form-select" id="course_id" name="course_id" required>
+                  <option value="">Select Course</option>
+                  {% for c in courses %}
+                    <option value="{{ c.id }}" {% if student and student.course_id == c.id %}selected{% endif %}>
+                      {{ c.course_name }} ({{ c.course_code }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="class_id" class="form-label small fw-semibold">Class & Section <span class="text-danger">*</span></label>
+                <select class="form-select" id="class_id" name="class_id" required>
+                  <option value="">Select Class Group</option>
+                  {% for cl in classes %}
+                    <option value="{{ cl.id }}" {% if student and student.class_id == cl.id %}selected{% endif %}>
+                      {{ cl.display_name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted">
+
+            <h6 class="fw-bold text-success text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.05em;">Parent Contact & Meta WhatsApp Integration</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="parent_name" class="form-label small fw-semibold">Parent / Guardian Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="parent_name" name="parent_name" 
+                       value="{{ student.parent_name if student else '' }}" placeholder="e.g. Rajesh Patel" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="parent_phone" class="form-label small fw-semibold">Parent WhatsApp Mobile Number <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-success"><i class="bi bi-whatsapp"></i></span>
+                  <input type="text" class="form-control" id="parent_phone" name="parent_phone" 
+                         value="{{ student.parent_phone if student else '' }}" placeholder="+919876543210" required>
+                </div>
+                <div class="form-text" style="font-size: 0.75rem;">Include country code with plus or 10-digit number (e.g. +91 9876543210).</div>
+              </div>
+
+              <div class="col-12">
+                <div class="p-3 bg-light rounded-3 border">
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="whatsapp_consent" name="whatsapp_consent" value="1" 
+                           {% if (student and student.whatsapp_consent) or not student %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold text-dark" for="whatsapp_consent">
+                      WhatsApp Notification Consent Granted
+                    </label>
+                    <div class="text-muted small mt-1">
+                      Parent has expressly agreed to receive real-time automated absence notifications via Meta WhatsApp Business Cloud API.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted">
+
+            <h6 class="fw-bold text-secondary text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.05em;">Status & Dates</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="admission_date" class="form-label small fw-semibold">Admission Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="admission_date" name="admission_date" 
+                       value="{{ student.admission_date.strftime('%Y-%m-%d') if student and student.admission_date else '' }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="status" class="form-label small fw-semibold">Enrollment Status</label>
+                <select class="form-select" id="status" name="status">
+                  <option value="Active" {% if student and student.status == 'Active' %}selected{% endif %}>Active</option>
+                  <option value="Inactive" {% if student and student.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                  <option value="Suspended" {% if student and student.status == 'Suspended' %}selected{% endif %}>Suspended</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+              <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                <i class="bi bi-save me-1"></i> {% if student %}Save Changes{% else %}Register Student{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

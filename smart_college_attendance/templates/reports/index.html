@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Reports / Analytics Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="mb-4">
+    <h3 class="fw-bold text-dark mb-1">Reports & Export Center</h3>
+    <p class="text-muted small mb-0">Generate institutional attendance summaries, compliance percentages, and Meta WhatsApp delivery logs.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Daily Report Card -->
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="stat-icon icon-blue mb-3">
+              <i class="bi bi-calendar-day"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Daily Attendance Report</h5>
+            <p class="text-muted small mb-3">Classroom session attendance breakdown for any selected date with Present/Absent student lists.</p>
+          </div>
+          <div class="d-flex gap-2 pt-3 border-top">
+            <a href="{{ url_for('reports.daily') }}" class="btn btn-primary btn-sm flex-fill">
+              <i class="bi bi-eye me-1"></i> View Report
+            </a>
+            <a href="{{ url_for('reports.daily', export='excel') }}" class="btn btn-outline-success btn-sm" title="Export to Excel">
+              <i class="bi bi-file-earmark-excel"></i>
+            </a>
+            <a href="{{ url_for('reports.daily', export='pdf') }}" class="btn btn-outline-danger btn-sm" title="Export to PDF">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Report Card -->
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="stat-icon icon-purple mb-3">
+              <i class="bi bi-calendar-month"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Monthly Attendance Matrix</h5>
+            <p class="text-muted small mb-3">Aggregated monthly attendance statistics, session totals, and student percentages by month and year.</p>
+          </div>
+          <div class="pt-3 border-top">
+            <a href="{{ url_for('reports.monthly') }}" class="btn btn-primary btn-sm w-100">
+              <i class="bi bi-eye me-1"></i> View Monthly Matrix
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Attendance Percentage Card -->
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="stat-icon icon-amber mb-3">
+              <i class="bi bi-percent"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Student Attendance % & Defaulters</h5>
+            <p class="text-muted small mb-3">Institutional attendance percentages with critical threshold filtering (e.g. students under 75% requirement).</p>
+          </div>
+          <div class="d-flex gap-2 pt-3 border-top">
+            <a href="{{ url_for('reports.students_percentage') }}" class="btn btn-primary btn-sm flex-fill">
+              <i class="bi bi-eye me-1"></i> View Summary
+            </a>
+            <a href="{{ url_for('reports.students_percentage', export='excel') }}" class="btn btn-outline-success btn-sm" title="Export to Excel">
+              <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Delivery Report Card -->
+    <div class="col-md-6 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="stat-icon icon-green mb-3">
+              <i class="bi bi-whatsapp"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">WhatsApp Cloud API Logs</h5>
+            <p class="text-muted small mb-3">Comprehensive delivery audit trail with Meta message identifiers, status breakdowns, and error diagnostics.</p>
+          </div>
+          <div class="d-flex gap-2 pt-3 border-top">
+            <a href="{{ url_for('reports.whatsapp_report') }}" class="btn btn-success btn-sm flex-fill">
+              <i class="bi bi-eye me-1"></i> View Audit
+            </a>
+            <a href="{{ url_for('reports.whatsapp_report', export='excel') }}" class="btn btn-outline-success btn-sm" title="Export to Excel">
+              <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

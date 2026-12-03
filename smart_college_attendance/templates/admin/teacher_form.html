@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{% if teacher %}Edit Faculty — {{ teacher.full_name }}{% else %}Add Faculty Member{% endif %}{% endblock %}
+{% block breadcrumbs %}Administration / Faculty / {% if teacher %}Edit {{ teacher.employee_id }}{% else %}New Faculty{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-4">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <h4 class="fw-bold mb-1 text-dark">
+                {% if teacher %}<i class="bi bi-pencil-square text-primary me-2"></i>Edit Faculty Profile{% else %}<i class="bi bi-person-plus-fill text-primary me-2"></i>Add Faculty Member{% endif %}
+              </h4>
+              <p class="text-muted small mb-0">Creates both the teacher institutional record and login credentials.</p>
+            </div>
+            <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <form method="POST" action="{% if teacher %}{{ url_for('admin.edit_teacher', id=teacher.id) }}{% else %}{{ url_for('admin.add_teacher') }}{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h6 class="fw-bold text-primary text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.05em;">Professional & Institutional Info</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="full_name" class="form-label small fw-semibold">Full Name with Prefix <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="full_name" name="full_name" 
+                       value="{{ teacher.full_name if teacher else '' }}" placeholder="e.g. Prof. Alex Smith" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="employee_id" class="form-label small fw-semibold">Employee ID <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                       value="{{ teacher.employee_id if teacher else '' }}" placeholder="e.g. EMP-T-101" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="department" class="form-label small fw-semibold">Department <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="department" name="department" 
+                       value="{{ teacher.department if teacher else '' }}" placeholder="e.g. Computer Science & Engineering" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="qualification" class="form-label small fw-semibold">Qualifications</label>
+                <input type="text" class="form-control" id="qualification" name="qualification" 
+                       value="{{ teacher.qualification if teacher else '' }}" placeholder="e.g. M.Tech, Ph.D.">
+              </div>
+
+              <div class="col-md-6">
+                <label for="email" class="form-label small fw-semibold">Institutional Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       value="{{ teacher.email if teacher else '' }}" placeholder="faculty@apex-tech.edu" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="phone" class="form-label small fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="phone" name="phone" 
+                       value="{{ teacher.phone if teacher else '' }}" placeholder="+919876543210" required>
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted">
+
+            <h6 class="fw-bold text-dark text-uppercase mb-3" style="font-size: 0.8rem; letter-spacing: 0.05em;">Portal Authentication Account</h6>
+            <div class="row g-3 mb-4">
+              {% if not teacher %}
+                <div class="col-md-6">
+                  <label for="username" class="form-label small fw-semibold">Login Username <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="username" name="username" placeholder="e.g. prof.smith" required>
+                  <div class="form-text">Will be used by the teacher to log in.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="password" class="form-label small fw-semibold">Initial Password <span class="text-danger">*</span></label>
+                  <input type="password" class="form-control" id="password" name="password" minlength="6" placeholder="••••••••" required>
+                </div>
+              {% else %}
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Username</label>
+                  <input type="text" class="form-control bg-light" value="{{ teacher.user.username if teacher.user else 'None' }}" disabled>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="new_password" class="form-label small fw-semibold">Reset Password</label>
+                  <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" placeholder="Leave blank to keep unchanged">
+                </div>
+
+                <div class="col-12 mt-3">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" 
+                           {% if teacher.user and teacher.user.is_active %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="is_active">Account Active</label>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+              <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                <i class="bi bi-save me-1"></i> {% if teacher %}Save Profile{% else %}Create Faculty Account{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

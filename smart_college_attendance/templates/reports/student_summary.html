@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Student Attendance Summary — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Reports / Cumulative Attendance Percentages{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">Student Attendance Percentage Summary</h3>
+      <p class="text-muted small mb-0">Cumulative institutional attendance records and examination eligibility tracking.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('reports.students_percentage', class_id=selected_class, threshold=selected_threshold, export='excel') }}" class="btn btn-success btn-sm shadow-sm">
+        <i class="bi bi-file-earmark-excel me-1"></i> Export to Excel (.xlsx)
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <div class="card-body p-3">
+      <form method="GET" action="{{ url_for('reports.students_percentage') }}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small text-muted mb-1">Class Cohort</label>
+          <select name="class_id" class="form-select form-select-sm">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+              <option value="{{ c.id }}" {% if selected_class == c.id %}selected{% endif %}>{{ c.display_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small text-muted mb-1">Shortage Threshold Filter</label>
+          <select name="threshold" class="form-select form-select-sm">
+            <option value="">All Students (No threshold)</option>
+            <option value="75" {% if selected_threshold == 75.0 %}selected{% endif %}>Attendance &lt; 75% (Shortage List)</option>
+            <option value="60" {% if selected_threshold == 60.0 %}selected{% endif %}>Attendance &lt; 60% (Critical Shortage)</option>
+            <option value="50" {% if selected_threshold == 50.0 %}selected{% endif %}>Attendance &lt; 50% (Severe)</option>
+          </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-fill">Apply</button>
+          <a href="{{ url_for('reports.students_percentage') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-person-check-fill text-primary me-2"></i>Student Records ({{ students_data|length }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>Parent WhatsApp</th>
+            <th class="text-center">Total Sessions</th>
+            <th class="text-center">Present</th>
+            <th class="text-center">Absent</th>
+            <th class="text-center">Attendance %</th>
+            <th>Exam Eligibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in students_data %}
+            {% set pct = item.percentage %}
+            <tr>
+              <td class="font-monospace fw-bold text-dark">{{ item.student.roll_number }}</td>
+              <td>
+                <div class="fw-semibold text-dark">{{ item.student.full_name }}</div>
+                <div class="text-muted small font-monospace">{{ item.student.student_id_code }}</div>
+              </td>
+              <td><span class="badge bg-light text-secondary border">{{ item.student.class_group.display_name if item.student.class_group else '-' }}</span></td>
+              <td class="font-monospace small">
+                <i class="bi bi-whatsapp text-success me-1"></i>{{ item.student.parent_phone }}
+              </td>
+              <td class="text-center fw-bold">{{ item.total_classes }}</td>
+              <td class="text-center text-success fw-bold">{{ item.present_classes }}</td>
+              <td class="text-center text-danger fw-bold">{{ item.absent_classes }}</td>
+              <td class="text-center">
+                <span class="fw-bold fs-6 {% if pct >= 75 %}text-success{% elif pct >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                  {{ "%.1f"|format(pct) }}%
+                </span>
+              </td>
+              <td>
+                {% if pct >= 75 %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-check-circle-fill me-1"></i> Eligible
+                  </span>
+                {% elif pct >= 60 %}
+                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Condonation Required
+                  </span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                    <i class="bi bi-slash-circle-fill me-1"></i> Detained / Not Eligible
+                  </span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="9" class="text-center py-5 text-muted">
+                No students found matching the selected threshold filter.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

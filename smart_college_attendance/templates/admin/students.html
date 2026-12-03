@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Administration / Student Directory{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Header & Actions -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">Student Directory</h3>
+      <p class="text-muted small mb-0">Manage enrolled students, parent contact numbers, and WhatsApp notification consent status.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-person-plus-fill me-1"></i> Register New Student
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <div class="card-body p-3">
+      <form method="GET" action="{{ url_for('admin.students') }}" class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Search name, roll no, phone, ID...">
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <select name="class_id" class="form-select form-select-sm">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+              <option value="{{ c.id }}" {% if selected_class == c.id %}selected{% endif %}>{{ c.display_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+            <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+            <option value="Suspended" {% if selected_status == 'Suspended' %}selected{% endif %}>Suspended</option>
+          </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-fill">Apply Filters</button>
+          <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Students Data Table -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-person-lines-fill text-primary me-2"></i>Enrolled Students ({{ students|length }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>Student ID / Roll</th>
+            <th>Full Name</th>
+            <th>Course & Class</th>
+            <th>Parent Information</th>
+            <th>WhatsApp Consent</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr>
+              <td>
+                <div class="fw-semibold text-dark">{{ s.roll_number }}</div>
+                <div class="text-muted small font-monospace">{{ s.student_id_code }}</div>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">{{ s.full_name }}</div>
+                <div class="text-muted small">Admitted: {{ s.admission_date }}</div>
+              </td>
+              <td>
+                <div class="small fw-semibold text-secondary">{{ s.class_group.class_name if s.class_group else '-' }} (Sec {{ s.class_group.section if s.class_group else '-' }})</div>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ s.course.course_code if s.course else '-' }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ s.parent_name }}</div>
+                <div class="text-muted small font-monospace"><i class="bi bi-whatsapp text-success me-1"></i>{{ s.parent_phone }}</div>
+              </td>
+              <td>
+                {% if s.whatsapp_consent %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-check-circle-fill me-1"></i> Consent Active
+                  </span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-warning border border-warning-subtle" title="Alerts will NOT be sent">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Opted Out
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if s.status == 'Active' %}
+                  <span class="badge bg-success-subtle text-success">Active</span>
+                {% elif s.status == 'Suspended' %}
+                  <span class="badge bg-danger-subtle text-danger">Suspended</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{{ url_for('admin.edit_student', id=s.id) }}" class="btn btn-outline-primary" title="Edit Student">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteStudentModal{{ s.id }}" title="Delete Student">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                <!-- Delete Confirmation Modal -->
+                <div class="modal fade" id="deleteStudentModal{{ s.id }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered text-start">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Student Deletion</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                        Are you sure you want to permanently delete student <strong>{{ s.full_name }}</strong> (Roll No: {{ s.roll_number }})?
+                        <p class="text-muted small mt-2 mb-0">This will also delete attendance logs associated with this student.</p>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <form method="POST" action="{{ url_for('admin.delete_student', id=s.id) }}" class="d-inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn btn-danger btn-sm">Yes, Delete Student</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                <i class="bi bi-people display-6 d-block text-secondary mb-2"></i>
+                No student records matching your query.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

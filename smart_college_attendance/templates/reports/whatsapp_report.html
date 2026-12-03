@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}WhatsApp Delivery Report — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Reports / WhatsApp Cloud API Delivery Metrics{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold text-dark mb-1">WhatsApp Cloud API Delivery Report</h3>
+      <p class="text-muted small mb-0">Delivery telemetry and audit analytics for automated absence notifications.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('reports.whatsapp_report', export='excel', status=selected_status) }}" class="btn btn-success btn-sm shadow-sm">
+        <i class="bi bi-file-earmark-excel me-1"></i> Export Report to Excel
+      </a>
+    </div>
+  </div>
+
+  <!-- Telemetry Metrics Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="stat-label">Total Outbound Alerts</div>
+            <div class="stat-value">{{ total_count }}</div>
+          </div>
+          <div class="stat-icon icon-blue"><i class="bi bi-send-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="stat-label">Delivered to Parents</div>
+            <div class="stat-value text-success">{{ sent_count }}</div>
+          </div>
+          <div class="stat-icon icon-green"><i class="bi bi-check-circle-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="stat-label">Skipped (Consent/Dupl.)</div>
+            <div class="stat-value text-warning">{{ skipped_count }}</div>
+          </div>
+          <div class="stat-icon icon-amber"><i class="bi bi-dash-circle-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="stat-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="stat-label">Delivery Success Rate</div>
+            <div class="stat-value text-primary">{{ "%.1f"|format(success_rate) }}%</div>
+          </div>
+          <div class="stat-icon icon-purple"><i class="bi bi-graph-up-arrow"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Filter Card -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <div class="card-body p-3">
+      <form method="GET" action="{{ url_for('reports.whatsapp_report') }}" class="row g-2 align-items-center">
+        <div class="col-md-8">
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All Delivery Statuses (Sent, Skipped, Failed)</option>
+            <option value="SENT" {% if selected_status == 'SENT' %}selected{% endif %}>SENT Only</option>
+            <option value="SKIPPED" {% if selected_status == 'SKIPPED' %}selected{% endif %}>SKIPPED Only (No Consent or Duplicates)</option>
+            <option value="FAILED" {% if selected_status == 'FAILED' %}selected{% endif %}>FAILED Only</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+        </div>
+        <div class="col-md-2">
+          <a href="{{ url_for('reports.whatsapp_report') }}" class="btn btn-outline-secondary btn-sm w-100">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-whatsapp text-success me-2"></i>Outbound Notification Log Entries ({{ logs|length }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Parent & Phone</th>
+            <th>Student & Roll</th>
+            <th>Status</th>
+            <th>Message ID</th>
+            <th>Diagnostic Details</th>
+            <th class="text-end">Payload</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="text-muted small text-nowrap">{{ log.sent_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td>
+                <div class="fw-bold text-dark">{{ log.parent_name }}</div>
+                <div class="text-muted small font-monospace">{{ log.recipient_phone }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ log.student.full_name if log.student else 'Unknown' }}</div>
+                <div class="text-muted small font-monospace">Roll: {{ log.student.roll_number if log.student else '-' }}</div>
+              </td>
+              <td>
+                {% if log.status == 'SENT' %}
+                  <span class="badge-status badge-sent"><i class="bi bi-check-circle-fill"></i> SENT</span>
+                {% elif log.status == 'SKIPPED' %}
+                  <span class="badge-status badge-skipped"><i class="bi bi-dash-circle-fill"></i> SKIPPED</span>
+                {% else %}
+                  <span class="badge-status badge-failed"><i class="bi bi-x-circle-fill"></i> FAILED</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="font-monospace small text-truncate" style="max-width: 170px;" title="{{ log.message_id or '-' }}">
+                  {{ log.message_id or '-' }}
+                </div>
+              </td>
+              <td>
+                <div class="text-muted small" style="max-width: 260px;" title="{{ log.error_message or '' }}">
+                  {{ log.error_message or 'Delivered via Meta Cloud API' }}
+                </div>
+              </td>
+              <td class="text-end text-nowrap">
+                {% set wa_url = wa_me_for_log(log) %}
+                {% if wa_url %}
+                  <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer"
+                     class="btn btn-sm btn-success me-1" title="Open in WhatsApp (wa.me)">
+                    <i class="bi bi-whatsapp"></i>
+                  </a>
+                {% endif %}
+                <button type="button" class="btn btn-sm btn-outline-secondary btn-inspect-payload"
+                        data-title="WhatsApp Log Details — {{ log.recipient_phone }}"
+                        data-payload="{{ log.response_payload or log.request_payload or '{}' }}">
+                  <i class="bi bi-code-slash"></i>
+                </button>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-5 text-muted">
+                No WhatsApp notification records.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

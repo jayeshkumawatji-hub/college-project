@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Academics Management — Smart College Attendance{% endblock %}
+{% block breadcrumbs %}Administration / Academic Hierarchy (Courses, Classes, Subjects){% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="mb-4">
+    <h3 class="fw-bold text-dark mb-1">Academic Structure</h3>
+    <p class="text-muted small mb-0">Configure degree courses, student classes/sections, and course subjects.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Courses Section -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Courses ({{ courses|length }})</h6>
+          <button class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#addCourseForm">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+
+        <div class="collapse p-3 bg-light border-bottom" id="addCourseForm">
+          <form method="POST" action="{{ url_for('admin.add_course') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Course Code</label>
+              <input type="text" class="form-control form-control-sm" name="course_code" placeholder="e.g. BTECH-CSE" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Course Title</label>
+              <input type="text" class="form-control form-control-sm" name="course_name" placeholder="e.g. B.Tech Computer Science" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea class="form-control form-control-sm" name="description" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm w-100">Add Course</button>
+          </form>
+        </div>
+
+        <div class="list-group list-group-flush small">
+          {% for crs in courses %}
+            <div class="list-group-item p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary-subtle text-primary fw-bold font-monospace">{{ crs.course_code }}</span>
+                <span class="text-muted" style="font-size: 0.72rem;">{{ crs.classes.count() }} Classes</span>
+              </div>
+              <div class="fw-semibold text-dark mt-1">{{ crs.course_name }}</div>
+              {% if crs.description %}<div class="text-muted small mt-1" style="font-size: 0.75rem;">{{ crs.description }}</div>{% endif %}
+            </div>
+          {% else %}
+            <div class="p-3 text-center text-muted">No courses configured.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Classes Section -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-grid-fill text-success me-2"></i>Classes & Sections ({{ classes|length }})</h6>
+          <button class="btn btn-success btn-sm" data-bs-toggle="collapse" data-bs-target="#addClassForm">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+
+        <div class="collapse p-3 bg-light border-bottom" id="addClassForm">
+          <form method="POST" action="{{ url_for('admin.add_class') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Course</label>
+              <select name="course_id" class="form-select form-select-sm" required>
+                {% for c in courses %}
+                  <option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Class / Year Name</label>
+              <input type="text" class="form-control form-control-sm" name="class_name" placeholder="e.g. B.Tech CSE - 3rd Year" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Section</label>
+                <input type="text" class="form-control form-control-sm" name="section" value="A" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Academic Year</label>
+                <input type="text" class="form-control form-control-sm" name="academic_year" value="2026-2027" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success btn-sm w-100">Add Class Section</button>
+          </form>
+        </div>
+
+        <div class="list-group list-group-flush small">
+          {% for cl in classes %}
+            <div class="list-group-item p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark">{{ cl.class_name }}</span>
+                <span class="badge bg-secondary">Sec {{ cl.section }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-1 text-muted" style="font-size: 0.75rem;">
+                <span>{{ cl.course.course_code if cl.course else '-' }} | {{ cl.academic_year }}</span>
+                <span class="text-primary fw-semibold">{{ cl.students.count() }} Students</span>
+              </div>
+            </div>
+          {% else %}
+            <div class="p-3 text-center text-muted">No classes configured.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Subjects Section -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+        <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-book-fill text-amber me-2"></i>Curriculum Subjects ({{ subjects|length }})</h6>
+          <button class="btn btn-warning btn-sm text-dark" data-bs-toggle="collapse" data-bs-target="#addSubjectForm">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+
+        <div class="collapse p-3 bg-light border-bottom" id="addSubjectForm">
+          <form method="POST" action="{{ url_for('admin.add_subject') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Course</label>
+              <select name="course_id" class="form-select form-select-sm" required>
+                {% for c in courses %}
+                  <option value="{{ c.id }}">{{ c.course_code }} - {{ c.course_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Subject Code</label>
+              <input type="text" class="form-control form-control-sm" name="subject_code" placeholder="e.g. CS301" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Subject Name</label>
+              <input type="text" class="form-control form-control-sm" name="subject_name" placeholder="e.g. Database Management Systems" required>
+            </div>
+            <button type="submit" class="btn btn-warning btn-sm w-100 text-dark fw-semibold">Add Subject</button>
+          </form>
+        </div>
+
+        <div class="list-group list-group-flush small">
+          {% for sub in subjects %}
+            <div class="list-group-item p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge bg-light text-dark border font-monospace">{{ sub.subject_code }}</span>
+                <span class="text-muted" style="font-size: 0.72rem;">{{ sub.course.course_code if sub.course else '-' }}</span>
+              </div>
+              <div class="fw-semibold text-dark mt-1">{{ sub.subject_name }}</div>
+            </div>
+          {% else %}
+            <div class="p-3 text-center text-muted">No subjects configured.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
